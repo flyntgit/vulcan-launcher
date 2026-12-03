@@ -788,10 +788,17 @@ class HomeMenus(private val a: MainActivity) {
                     "togglebar" -> a.toggleBar()
                     "recents" -> global(AccessibilityService.GLOBAL_ACTION_RECENTS)
                     "lock" ->
-                        if (android.os.Build.VERSION.SDK_INT >= 28)
-                            global(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN)
-                        else a.toast(R.string.lock_needs_9)
-                    "power" -> global(AccessibilityService.GLOBAL_ACTION_POWER_DIALOG)
+                        runCatching {
+                            Runtime.getRuntime().exec(arrayOf("su", "-c", "input keyevent 26"))
+                        }.onFailure {
+                            a.toast("Root недоступен")
+                        }
+                    "power" ->
+                        runCatching {
+                            Runtime.getRuntime().exec(arrayOf("su", "-c", "input keyevent --longpress 26"))
+                        }.onFailure {
+                            global(AccessibilityService.GLOBAL_ACTION_POWER_DIALOG)
+                        }
                     "defaultpage" -> a.workspace.snapTo(a.pageLayout.defaultPage)
                     "previews" -> a.showOverview()
                     // Keep an enabled dock's space when the gesture hides it so the home grid doesn't move (#84).
